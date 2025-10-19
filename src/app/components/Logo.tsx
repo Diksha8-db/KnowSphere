@@ -8,7 +8,7 @@ export default function Logo(){
             <div
             className="flex gap-2 justify-center items-center"
             >
-                <Bot className="text-pink-800 h-10 w-10"/>
+                <Bot className="text-pink-600 h-10 w-10"/>
                 <h1 className="text-[22px] font-semibold text-white">KnowSphere</h1>
             </div>
         </div>
