@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm install --legacy-peer-deps && next build",
     "start": "next start",
     "seed": "tsx ./src/scripts/loadDB.ts",
     "lint": "eslint"
@@ -25,7 +25,7 @@
     "axios": "^1.12.2",
     "bcryptjs": "^3.0.2",
     "class-variance-authority": "^0.7.1",
-    "dotenv": "^17.2.3",
+    "dotenv": "16.4.5",
     "jsonwebtoken": "^9.0.2",
     "langchain": "^0.3.36",
     "lucide-react": "^0.546.0",
