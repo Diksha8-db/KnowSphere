@@ -24,7 +24,7 @@ export default function SignIn() {
       console.log(response);
       toast("User logged in successfully!")
       if(response?.data?.success){
-        router.push("/")
+        router.push("/dashboard")
       }
     } 
     catch (error) {
@@ -35,6 +35,7 @@ export default function SignIn() {
 
   return (
     <div className="bg-black min-h-screen flex items-center justify-center">
+      <ToastContainer/>
       {/* heading and subheading */}
       <div className="mx-auto flex flex-col gap-10 w-[90%]">
       <div className="flex flex-col gap-4">

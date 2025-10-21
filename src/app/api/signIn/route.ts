@@ -11,6 +11,8 @@ await connectDB();
 export async function POST(request:any){
     try {
         const {email, password} = await request.json()
+        console.log(email)
+        console.log(password)
 
         if(!email || !password){
             throw new Error("All fields are required!")
@@ -24,6 +26,8 @@ export async function POST(request:any){
             },{status : 404})
         }
 
+        console.log(existingUser)
+
         // checking the password
         const isPasswordValid = await bcrypt.compare(password,existingUser.password);
         if(!isPasswordValid){
@@ -35,6 +39,8 @@ export async function POST(request:any){
              process.env.JWT_TOKEN_SECRET, 
             {expiresIn: '2d'}
         );
+
+        console.log(token)
         
         const cookieStore = await cookies();
         cookieStore.set("token",token, {

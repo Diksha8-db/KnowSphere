@@ -22,15 +22,27 @@ const genAI = new GoogleGenAI({apiKey : GEMINI_API_KEY});
 
 type SimilarityMetric = "dot_product" | "cosine" | "euclidean"
 
+// const TechDataSource = [
+//     "https://techlomedia.in/news/",
+//     "https://feeds.arstechnica.com/arstechnica/technology-lab",
+//     "https://www.theverge.com/",
+//     "https://analyticsindiamag.com/news/india-tech/",
+//     "https://bluesoft.com/blog/the-top-10-tech-trends-in-2025",
+//     "https://www.geeksforgeeks.org/blogs/top-programming-languages/"
+// ];
+
 const TechDataSource = [
-    "https://techlomedia.in/news/",
-    "https://feeds.arstechnica.com/arstechnica/technology-lab",
-    "https://www.theverge.com/",
-    "https://analyticsindiamag.com/news/india-tech/",
-    "https://bluesoft.com/blog/the-top-10-tech-trends-in-2025",
-    "https://www.geeksforgeeks.org/blogs/top-programming-languages/"
+  "https://techcrunch.com/feed/",
+  "https://www.theverge.com/rss/index.xml",
+  "https://feeds.arstechnica.com/arstechnica/index/",
+  "https://www.analyticsvidhya.com/blog/feed/",
+  "https://towardsdatascience.com/feed",
+  "https://developers.googleblog.com/feeds/posts/default",
+  "https://dev.to/feed",
+  "https://www.geeksforgeeks.org/feed/",
+  "https://huggingface.co/blog/feed.xml"
 ];
-  
+
 
 const client = new DataAPIClient(ASTRA_DB_APPLICATION_TOKEN)
 
@@ -56,8 +68,15 @@ const createCollection = async(SimilarityMetric : SimilarityMetric = "dot_produc
     try {
       console.log("Scraping:", url);
       const response = await fetch(url, {
-        headers: { "User-Agent": "Mozilla/5.0" },
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "Accept-Language": "en-US,en;q=0.5",
+          "Connection": "keep-alive",
+        },
       });
+      
   
       if (!response.ok) {
         console.error(`HTTP error ${response.status} for ${url}`);
@@ -67,7 +86,7 @@ const createCollection = async(SimilarityMetric : SimilarityMetric = "dot_produc
       const html = await response.text();
       // Strip HTML tags & compress whitespace
       const cleanText = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
-      console.log(`✅ Scraped ${url} (${cleanText.length} chars)`);
+      console.log(`Scraped ${url} (${cleanText.length} chars)`);
       return cleanText.slice(0, 20000); 
     } 
     catch (error: any) {
@@ -101,4 +120,18 @@ const loadSampleData = async() => {
     }
 }
 
-loadSampleData()
+const countRec = async() => {
+  try {
+    const collection =  db.collection(ASTRA_DB_COLLECTION);
+    const count = await collection.estimatedDocumentCount({});
+    console.log("Total is ", count); // 1000+ records
+  } 
+  catch (error) {
+    console.error("Error counting documents:", error);
+  }
+}
+
+(async () => {
+  await loadSampleData();
+  await countRec();
+})();
