@@ -5,8 +5,7 @@ import SideBar from "@/app/components/SideBar";
 import Loading from "../components/Loading";
 import ChatBubble from "../components/ChatBubble";
 import PromptSuggestionRow from "../components/PromptSuggestionRow";
-import { toast, ToastContainer } from "react-toast";
-import axios from "axios";
+import {  ToastContainer } from "react-toast";
 
 export default function Dashboard() {
   // state manangement
@@ -29,7 +28,7 @@ export default function Dashboard() {
   };
 
   // handle form submit
-  const fetchResponse = async (userMessage: any) => {
+  const fetchResponse = async (userMessage: unknown) => {
     try {
       setIsLoading(true);
 
@@ -56,7 +55,7 @@ export default function Dashboard() {
   };
 
   // handle response generation
-  const handleResponse = (responseText: any) => {
+  const handleResponse = (responseText: string) => {
     const assistantMessage = {
       id: crypto.randomUUID(),
       content: responseText,
@@ -67,7 +66,7 @@ export default function Dashboard() {
   };
 
   // Handle form submission
-  const handleFormSubmit = async (e: any) => {
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     // Add user prompt and fetch assistant response
@@ -75,7 +74,6 @@ export default function Dashboard() {
     await fetchResponse(input);
     setInput(""); // Clear input field after submitting
   };
-
 
   return (
     <section>

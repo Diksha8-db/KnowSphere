@@ -1,5 +1,5 @@
 "use client";
-import React, { use, useState } from "react";
+import React, {useState } from "react";
 import Logo from "@/app/components/Logo";
 import {motion} from "motion/react";
 import Link from "next/link";
@@ -17,7 +17,7 @@ export default function SignIn() {
   })
 
   // button action
-  const handleLogin = async(e:any) => {
+  const handleLogin = async(e:React.FormEvent<HTMLButtonElement>) => {
     e.preventDefault();
     try {
       const response = await axios.post('/api/signIn',user);

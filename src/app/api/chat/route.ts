@@ -1,6 +1,6 @@
 import { DataAPIClient } from "@datastax/astra-db-ts";
 import { GoogleGenAI } from "@google/genai";
-import { convertToCoreMessages, streamText } from "ai";
+import { convertToCoreMessages} from "ai";
 
 // Environment variables
 const {
@@ -20,7 +20,7 @@ const client = new DataAPIClient(ASTRA_DB_APPLICATION_TOKEN);
 const db = client.db(ASTRA_DB_API_ENDPOINT, { keyspace: ASTRA_DB_NAMESPACE });
 
 // Helper function to handle embedding retrieval and database query
-async function getDocumentContext(latestMessage:any) {
+async function getDocumentContext(latestMessage:string) {
   try {
     // Get embeddings for the latest message
     const embeddingResponse = await genAI.models.embedContent({
@@ -98,7 +98,7 @@ export async function POST(req: Request) {
       (message) => message.content.length > 0
     );
 
-    // console.log("core msg : ",coreMessages)
+    console.log("core msg : ",coreMessages)
     // Create the appropriate structure based on the updated SDK
     const generateParams = {
       model: "gemini-2.5-flash", 

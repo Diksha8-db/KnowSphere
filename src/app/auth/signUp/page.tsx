@@ -15,7 +15,7 @@ export default function SignUp() {
   })
 
   // register user
-  const handleRegister = async(e:any) => {
+  const handleRegister = async(e:React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     try {
       const res = await axios.post('/api/signUp',user);

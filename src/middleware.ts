@@ -18,7 +18,7 @@ const rateLimit = new Ratelimit({
   limiter: Ratelimit.fixedWindow(3, "60s"),
 });
 
-export default async function middleware(req: NextRequest, res: NextResponse) {
+export default async function middleware(req: NextRequest) {
   // verified path
   const unauthUser = !(await isAuthenticated());
 
@@ -35,7 +35,7 @@ export default async function middleware(req: NextRequest, res: NextResponse) {
     console.log("Client IP:", ip);
 
     // Destructure the success bool from the rate limit
-    const { success, remaining, reset } = await rateLimit.limit(ip);
+    const { success} = await rateLimit.limit(ip);
 
     // console.log("Success:", success, "Remaining:", remaining, "Reset in:", reset);
 

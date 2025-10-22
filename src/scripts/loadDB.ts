@@ -1,4 +1,4 @@
-import { DataAPIClient, Db } from "@datastax/astra-db-ts";
+import { DataAPIClient} from "@datastax/astra-db-ts";
 // import {WebBaseLoader} from "langchain/document_loaders/web/base" (deprecated)
 // using google gemini api
 import {GoogleGenAI} from "@google/genai";
@@ -64,6 +64,8 @@ const createCollection = async(SimilarityMetric : SimilarityMetric = "dot_produc
     console.log(res);
   }
 
+  console.log(createCollection)
+
   async function scrapePage(url: string): Promise<string> {
     try {
       console.log("Scraping:", url);
@@ -89,8 +91,12 @@ const createCollection = async(SimilarityMetric : SimilarityMetric = "dot_produc
       console.log(`Scraped ${url} (${cleanText.length} chars)`);
       return cleanText.slice(0, 20000); 
     } 
-    catch (error: any) {
-      console.error(`Failed to scrape ${url}:`, error.message);
+    catch (error: unknown) {
+      if (error instanceof Error) {
+        console.error(`Failed to scrape ${url}:`, error.message);
+      } else {
+        console.error(`Failed to scrape ${url}:`, error);
+      }
       return "";
     }
   }

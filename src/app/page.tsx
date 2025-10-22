@@ -34,7 +34,7 @@ export default function Page(){
           animate={{ opacity: 1, y: 0}}
           transition={{ duration:0.8, delay: 0.5}}
           className="text-lg text-gray-400 text-center tracking-wider"
-          >Get instant answers to your tech questions with advanced RAG chatbot. From programming to latest tech worlds, we've got it covered for you</motion.p>
+          >Get instant answers to your tech questions with advanced RAG chatbot. From programming to latest tech worlds, we have got it covered for you</motion.p>
         <motion.button
         initial={{opacity: 0, y: 20}}
         animate={{ opacity: 1, y: 0}}

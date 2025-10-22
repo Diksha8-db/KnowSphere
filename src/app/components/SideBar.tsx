@@ -49,7 +49,7 @@ export default function SideBar() {
       <div className="lg:hidden h-2/32">
             <button 
             className="text-white p-3"
-            onClick={(e) => toggleMenu()}>{isOpen ? <X size={28}/> : <Menu size={28}/>}
+            onClick={() => toggleMenu()}>{isOpen ? <X size={28}/> : <Menu size={28}/>}
             </button>
       </div>
 

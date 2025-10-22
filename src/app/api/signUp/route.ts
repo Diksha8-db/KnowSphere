@@ -8,7 +8,7 @@ import { cookies } from "next/headers";
 // db connection
 connectDB();
 
-export async function POST(request:any){
+export async function POST(request: Request){
     try {
         const {fullName, email, password} = await request.json()
 
