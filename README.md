@@ -3,6 +3,10 @@
 An intelligent chatbot built with **Next.js**, **LangChain**, **Gemini (Google GenAI)**, and **Astra DB**, designed to answer technical questions using real-world documentation and sources.
 
 ---
+## 🔗 Have a look :
+[https://know-sphere-wnl9.vercel.app/]()
+
+---
 
 ## 🚀 Project Objective
 
