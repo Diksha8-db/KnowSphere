@@ -3,6 +3,11 @@
 An intelligent chatbot built with **Next.js**, **LangChain**, **Gemini (Google GenAI)**, and **Astra DB**, designed to answer technical questions using real-world documentation and sources.
 
 ---
+## 🔗 Try it out :
+
+👉 **[Click here to try it out](https://know-sphere-wnl9.vercel.app/)**
+
+---
 
 ## 🚀 Project Objective
 
@@ -92,7 +97,11 @@ User Login -> User Dashboard -> User Query -> Embedding (Gemini) → Vector Sear
 
 ## 📸 Screenshots
 
-*(Add screenshots here once UI is ready)*
+### Landing Page
+<img width="1755" height="897" alt="image" src="https://github.com/user-attachments/assets/86b4dff9-3845-4e0a-a9cf-64c6e823f714" />
+
+### Dashboard
+<img width="1755" height="847" alt="image" src="https://github.com/user-attachments/assets/08287e80-8b1f-46a5-85f1-799cc0b426dd" />
 
 ---
 
