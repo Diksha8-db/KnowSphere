@@ -7,7 +7,19 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import { ToastContainer, toast } from "react-toast";
 
-export default function SideBar() {
+interface SideBarProps {
+  conversations: { id: string; title: string }[];
+  currentConversationId: string | null;
+  onSelectConversation: (id: string) => void;
+  onNewChat: () => void;
+}
+
+export default function SideBar({
+  conversations = [],
+  currentConversationId,
+  onSelectConversation,
+  onNewChat,
+}: SideBarProps) {
     // toggling menu
   const [isOpen, setIsOpen] = useState(false);
 
@@ -15,7 +27,7 @@ export default function SideBar() {
 
   // creating new chat session
   const handleNewChat = () => {
-    window.location.reload();
+    onNewChat();
   };
 
 
@@ -73,10 +85,26 @@ export default function SideBar() {
         </div>
 
         {/* chat history display */}
-        <div className="h-full">
         <div className="flex-1 overflow-y-auto p-3 text-white">
-          <p className="text-sm opacity-70">No chats yet</p>
-        </div>
+          {conversations.length === 0 ? (
+            <p className="text-sm opacity-70">No chats yet</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {conversations.map((chat) => (
+                <button
+                  key={chat.id}
+                  onClick={() => onSelectConversation(chat.id)}
+                  className={`w-full text-left p-2.5 rounded-lg text-sm transition-all duration-200 truncate cursor-pointer hover:bg-pink-900/30 ${
+                    currentConversationId === chat.id
+                      ? "bg-pink-950 border border-pink-850 text-pink-100 font-semibold"
+                      : "text-gray-300"
+                  }`}
+                >
+                  {chat.title}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         {/* logout button */}
         <div className={` h-1/8 border-t border-pink-900 px-2 py-3.5`}>

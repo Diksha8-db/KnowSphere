@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "seed": "tsx ./src/scripts/loadDB.ts",
+    "seed:static": "tsx ./src/scripts/seedStatic.ts",
     "lint": "eslint"
   },
   "dependencies": {

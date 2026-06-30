@@ -54,14 +54,17 @@ const splitter = new RecursiveCharacterTextSplitter({
 })
 
 const createCollection = async(SimilarityMetric : SimilarityMetric = "dot_product") => {
-    const res = await db.createCollection(ASTRA_DB_COLLECTION, {
-        vector : {
-           dimension : 768,
-           metric : SimilarityMetric,
-        }
-    })
-
-    console.log(res);
+    try {
+        const res = await db.createCollection(ASTRA_DB_COLLECTION, {
+            vector : {
+               dimension : 768,
+               metric : SimilarityMetric,
+            }
+        });
+        console.log("Collection created successfully:", res);
+    } catch (error: unknown) {
+        console.log("Collection status/creation check:", error instanceof Error ? error.message : error);
+    }
   }
 
   console.log(createCollection)
@@ -105,23 +108,38 @@ const loadSampleData = async() => {
     const collection = db.collection(ASTRA_DB_COLLECTION)
     for await (const url of TechDataSource){
         const content = await scrapePage(url);
+        if (!content) {
+            console.log("Skipping empty scrape content for:", url);
+            continue;
+        }
         
         const dataChunks = await splitter.splitText(content);
 
         for await (const chunk of dataChunks){
-            const embedding = await genAI.models.embedContent({
-                model : "gemini-embedding-001",
-                contents : chunk,
-            });
+            try {
+                const embedding = await genAI.models.embedContent({
+                    model : "gemini-embedding-001",
+                    contents : chunk,
+                    config: {
+                        outputDimensionality: 768
+                    }
+                });
 
-            const vector = embedding.embeddings.values;
+                const vector = embedding.embeddings?.[0]?.values;
+                if (!vector) {
+                    console.error("No embedding vector generated for chunk.");
+                    continue;
+                }
 
-            const res = await collection.insertOne({
-                $vector : vector,
-                text : chunk
-            });
+                const res = await collection.insertOne({
+                    $vector : vector,
+                    text : chunk
+                });
 
-            console.log(res);
+                console.log("Inserted chunk:", res.insertedId);
+            } catch (err) {
+                console.error("Error embedding/inserting chunk:", err instanceof Error ? err.message : err);
+            }
         }
     }
 }
@@ -138,6 +156,7 @@ const countRec = async() => {
 }
 
 (async () => {
+  await createCollection();
   await loadSampleData();
   await countRec();
 })();

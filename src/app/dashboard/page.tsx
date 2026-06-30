@@ -1,19 +1,79 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Send, Sparkle } from "lucide-react";
 import SideBar from "@/app/components/SideBar";
 import Loading from "../components/Loading";
 import ChatBubble from "../components/ChatBubble";
 import PromptSuggestionRow from "../components/PromptSuggestionRow";
-import {  ToastContainer } from "react-toast";
+import { ToastContainer, toast } from "react-toast";
+
+interface Message {
+  id: string;
+  content: string;
+  role: string;
+}
 
 export default function Dashboard() {
   // state manangement
   const [isLoading, setIsLoading] = useState(false);
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
+  const [conversations, setConversations] = useState<{ id: string; title: string }[]>([]);
+  const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
 
   const noMessage = messages && messages.length === 0;
+
+  // Load chat threads from MongoDB
+  const loadThreads = useCallback(async () => {
+    try {
+      const response = await fetch("/api/history/threads");
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success && data.threads) {
+          setConversations(data.threads);
+          // If no currentConversationId is active, set it to the most recent conversation
+          if (!currentConversationId && data.threads.length > 0) {
+            setCurrentConversationId(data.threads[0].id);
+          }
+        }
+      }
+    } catch (err) {
+      console.error("Error loading threads:", err);
+    }
+  }, [currentConversationId]);
+
+  useEffect(() => {
+    loadThreads();
+  }, [loadThreads]);
+
+  // Set default currentConversationId if there are no threads
+  useEffect(() => {
+    if (!currentConversationId && conversations.length === 0) {
+      setCurrentConversationId(crypto.randomUUID());
+    }
+  }, [conversations, currentConversationId]);
+
+  // Load chat messages for the selected thread
+  useEffect(() => {
+    if (!currentConversationId) {
+      setMessages([]);
+      return;
+    }
+    const loadMessages = async () => {
+      try {
+        const response = await fetch(`/api/history?conversationId=${currentConversationId}`);
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.messages) {
+            setMessages(data.messages);
+          }
+        }
+      } catch (err) {
+        console.error("Error loading messages:", err);
+      }
+    };
+    loadMessages();
+  }, [currentConversationId]);
 
   // handling prompt input
   const handlePrompt = async(promptText: string) => {
@@ -39,15 +99,22 @@ export default function Dashboard() {
         },
         body: JSON.stringify({
           messages: [{ role: "user", content: userMessage }],
+          conversationId: currentConversationId,
         }),
       });
 
       if (!response.ok) {
+        if (response.status === 429) {
+          toast("Exceeded limit of 3 requests per min. Try later!");
+        } else {
+          toast("Failed to fetch response from backend.");
+        }
         throw new Error("Failed to fetch response from backend.");
       }
 
-      const data = await response.text();
-      handleResponse(data);
+      const data = await response.json();
+      handleResponse(data.text);
+      loadThreads();
     } catch (error) {
       console.error("Error fetching response:", error);
       setIsLoading(false);
@@ -69,10 +136,20 @@ export default function Dashboard() {
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    if (!input.trim()) return;
+
     // Add user prompt and fetch assistant response
     handlePrompt(input);
-    await fetchResponse(input);
     setInput(""); // Clear input field after submitting
+  };
+
+  const handleSelectConversation = (id: string) => {
+    setCurrentConversationId(id);
+  };
+
+  const handleNewChat = () => {
+    setCurrentConversationId(crypto.randomUUID());
+    setMessages([]);
   };
 
   return (
@@ -80,7 +157,12 @@ export default function Dashboard() {
       <div className="flex min-h-screen bg-gradient-to-b bg-[#29071a] via-[#351626] to-[#2a0c1d]">
         <ToastContainer />
         {/* Side bar */}
-        <SideBar />
+        <SideBar
+          conversations={conversations}
+          currentConversationId={currentConversationId}
+          onSelectConversation={handleSelectConversation}
+          onNewChat={handleNewChat}
+        />
         {/* Chat Dashboard */}
         <div className="flex flex-col justify-between w-3/4 mx-auto text-white bg-gradient-to-b bg-[#29071a] via-[#351626] to-[#2a0c1d] px-5">
           {noMessage ? (
@@ -95,7 +177,7 @@ export default function Dashboard() {
               </p>
             </div>
           ) : (
-            <div>
+            <div className="flex-1 overflow-y-auto max-h-[80vh] py-5">
               {messages.map((message, index) => (
                 <ChatBubble key={`message-${index}`} message={message} />
               ))}
